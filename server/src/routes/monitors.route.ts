@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { createMonitor, getMonitors } from "../controllers/monitors.controller";
+
 const router = Router();
 
 // Официант: по адресу решает, какой функции отдать запрос

@@ -1,4 +1,5 @@
 import { NextFunction, Request, Response } from "express";
+import { DatabaseError } from "pg";
 import { ZodError } from "zod";
 
 // Администратор: сюда приходят все ошибки, и он решает, что сказать клиенту
@@ -14,6 +15,11 @@ export const errorHandler = (
     return res
       .status(400)
       .json({ message: "Некорректные данные", issues: err.issues });
+  }
+
+  // 23505 — код Postgres «такое значение уже есть», у нас это повтор url
+  if (err instanceof DatabaseError && err.code === "23505") {
+    return res.status(409).json({ message: "Такой адрес уже есть" });
   }
 
   // Остальное сломалось у нас: подробности себе в терминал, клиенту общая фраза
