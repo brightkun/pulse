@@ -1,6 +1,7 @@
 import express from "express";
 import { pool } from "./plugins/pg";
 import monitorsRouter from "./routes/monitors.route";
+import { errorHandler } from "./middlewares/errorHandler";
 
 // 1. Создали приложение
 const app = express();
@@ -21,6 +22,8 @@ app.get("/api/health", async (req, res) => {
 
 // Назначили официанта: на какой адрес и кого
 app.use("/api/monitors", monitorsRouter);
+
+app.use(errorHandler);
 
 // 3. Запустили и слушаем порт
 const port = 5100;
