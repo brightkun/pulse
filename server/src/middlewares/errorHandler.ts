@@ -2,7 +2,7 @@ import { NextFunction, Request, Response } from "express";
 import { DatabaseError } from "pg";
 import { ZodError } from "zod";
 
-// Администратор: сюда приходят все ошибки, и он решает, что сказать клиенту
+// Сюда приходят все ошибки приложения, здесь выбираются код и текст ответа
 export const errorHandler = (
   err: unknown,
   _req: Request,
@@ -10,7 +10,7 @@ export const errorHandler = (
   // Не используется, но обязателен: по 4 параметрам Express узнаёт обработчик ошибок
   _next: NextFunction,
 ) => {
-  // Заказ не сошёлся с бланком: ошибся клиент, показываем ему, в каких полях
+  // Данные не прошли схему: ошибся клиент, показываем ему, в каких полях
   if (err instanceof ZodError) {
     return res
       .status(400)

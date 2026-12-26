@@ -1,0 +1,54 @@
+# Весь проект локально: docker compose up --build → http://localhost:3100
+# Наружу открыт только клиент, запросы /api/* он сам передаёт серверу
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: pulse
+      POSTGRES_USER: pulse
+      # Пароль только для локального запуска: порт базы наружу не открыт
+      POSTGRES_PASSWORD: pulse
+    volumes:
+      # С версии 18 том монтируется сюда, а не в .../data
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pulse -d pulse"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 30s
+      start_interval: 1s
+
+  server:
+    build: ./server
+    environment:
+      PORT: 5100
+      DB_HOST: postgres
+      DB_NAME: pulse
+      DB_USER: pulse
+      DB_PASSWORD: pulse
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:5100/api/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 30s
+      start_interval: 1s
+
+  client:
+    build:
+      context: ./client
+      args:
+        API_URL: http://server:5100
+    ports:
+      - "127.0.0.1:3100:3100"
+    depends_on:
+      server:
+        condition: service_healthy
+
+volumes:
+  pgdata:
